@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 380" font-family="ui-monospace,Menlo,Consolas,monospace">
+  <rect width="860" height="380" rx="10" fill="#0d1117"/>
+  <text x="30" y="42" fill="#e6e9ef" font-size="19" font-weight="700" font-family="system-ui,sans-serif">minidb — engine architecture</text>
+  <text x="30" y="64" fill="#8b93a1" font-size="12.5">SQL request travels down; a crash is recovered by replaying the WAL back up.</text>
+
+  <!-- layers -->
+  <g font-size="13.5">
+    <!-- sql -->
+    <rect x="30" y="86" width="800" height="46" rx="8" fill="#161c28" stroke="#e9a23b"/>
+    <text x="46" y="114" fill="#e9a23b" font-weight="700">sql.py</text>
+    <text x="150" y="114" fill="#c7ccd6">parser + executor · CREATE / INSERT / SELECT / UPDATE / DELETE / BEGIN..COMMIT</text>
+
+    <!-- engine -->
+    <rect x="30" y="146" width="800" height="60" rx="8" fill="#161c28" stroke="#5cc8d8"/>
+    <text x="46" y="172" fill="#5cc8d8" font-weight="700">engine.py</text>
+    <text x="150" y="172" fill="#c7ccd6">MVCC · snapshot isolation · first-committer-wins conflicts</text>
+    <text x="150" y="192" fill="#8b93a1">commit = append WAL, fsync, then apply · checkpoint + recovery</text>
+
+    <!-- wal + btree -->
+    <rect x="30" y="220" width="390" height="58" rx="8" fill="#161c28" stroke="#7bc67b"/>
+    <text x="46" y="246" fill="#7bc67b" font-weight="700">wal.py</text>
+    <text x="46" y="266" fill="#8b93a1">redo log — durability (fsync on commit)</text>
+
+    <rect x="440" y="220" width="390" height="58" rx="8" fill="#161c28" stroke="#b98be0"/>
+    <text x="456" y="246" fill="#b98be0" font-weight="700">btree.py</text>
+    <text x="456" y="266" fill="#8b93a1">B+tree index — fast lookup + range scans</text>
+
+    <!-- pager -->
+    <rect x="30" y="292" width="800" height="46" rx="8" fill="#161c28" stroke="#41505f"/>
+    <text x="46" y="320" fill="#e6e9ef" font-weight="700">pager.py</text>
+    <text x="150" y="320" fill="#8b93a1">4 KB paged file · page 0 = header (num_pages, catalog root)</text>
+  </g>
+  <!-- arrows -->
+  <g stroke="#41505f" stroke-width="1.5" fill="none">
+    <path d="M60 132 V146" marker-end="url(#a)"/>
+    <path d="M60 206 V220" marker-end="url(#a)"/>
+    <path d="M470 206 V220" marker-end="url(#a)"/>
+    <path d="M60 278 V292" marker-end="url(#a)"/>
+    <path d="M470 278 V292" marker-end="url(#a)"/>
+  </g>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L4,6 L8,0" fill="#41505f"/></marker></defs>
+</svg>

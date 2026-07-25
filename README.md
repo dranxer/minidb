@@ -2,6 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.9+-3776AB?logo=python&logoColor=white)
 [![CI](https://github.com/dranxer/minidb/actions/workflows/ci.yml/badge.svg)](https://github.com/dranxer/minidb/actions/workflows/ci.yml)
+![Coverage](https://img.shields.io/badge/coverage-83%25-green)
 ![Dependencies](https://img.shields.io/badge/runtime%20deps-0-success)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
@@ -24,6 +25,9 @@ minidb> SELECT name, age FROM users WHERE age > 18;
 | alice | 30  |
 +-------+-----+
 ```
+
+
+<p align="center"><img src="docs/architecture.svg" alt="minidb architecture" width="100%"></p>
 
 ## Architecture
 
@@ -137,6 +141,16 @@ Concrete answers I can give because I built the thing:
 - **Single integer primary key** per table; one process at a time (the MVCC clock and version
   store are in-memory). These are scope choices, not hidden bugs — each is a clean extension
   point.
+
+## What I learned (the hardest bug)
+
+My WAL is a **logical** redo log, but I was also writing B+tree pages eagerly on commit. A
+crash test then recovered *935* rows instead of 500 — because Python's I/O buffer had flushed
+*some* tree pages, leaving a half-written split on disk that a scan wandered into. The fix
+matched the architecture to its own promise: **the on-disk B+tree only ever holds
+checkpointed, consistent state**; between checkpoints, committed data lives in the WAL plus an
+in-memory version store, and tree pages are materialised in bulk at checkpoint. This is the
+"the log is the database, the tree is a cache of it" insight that real engines are built on.
 
 ## License
 
