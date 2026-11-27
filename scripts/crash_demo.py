@@ -8,6 +8,8 @@ with os._exit(0) *before checkpointing* — so the B+tree pages were never flush
 only the write-ahead log made it to disk. The parent then reopens the database and shows
 that WAL replay has fully reconstructed the committed data.
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # run from repo root: python scripts/<name>.py
 import os
 import subprocess
 import sys

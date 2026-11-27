@@ -1,4 +1,6 @@
 """Rough benchmarks. Numbers are indicative (pure-Python, single core)."""
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))  # run from repo root: python scripts/<name>.py
 import os
 import random
 import tempfile
